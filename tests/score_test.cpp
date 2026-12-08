@@ -382,8 +382,8 @@ int main()
         const std::vector<std::string> after = grid.measureIds();
         grid.setChordAt(after[1], 3, "Am"); // no note starts there
         const std::string json = grid.chordGrid();
-        check(countText(json, R"("text":"C")") == 1 && countText(json, R"({"beat":3,"text":"G7"})") == 1, "the grid has the chords by beat", json);
-        check(countText(json, R"({"beat":3,"text":"Am"})") == 1, "a chord between notes is kept by its beat", json);
+        check(countText(json, R"("text":"C")") == 1 && countText(json, R"({"beat":3,"text":"G7",)") == 1, "the grid has the chords by beat", json);
+        check(countText(json, R"({"beat":3,"text":"Am",)") == 1, "a chord between notes is kept by its beat", json);
         check(countText(grid.mei(), "tstamp=\"3\"") == 2, "and placed by their beat, like one over a bar rest", grid.mei());
         check(countText(json, R"("chords":[])") == int(after.size()) - 2, "measures without chords are empty", json);
         grid.setChordAt(measures[0], 3, "G9");
@@ -397,7 +397,7 @@ int main()
         // A box written at once: its chords spread over the beats, in one step
         grid.setChordsIn(measures[0], { "Dm7", "G7" });
         const std::string written = grid.chordGrid();
-        check(countText(written, R"({"beat":1,"text":"Dm7"},{"beat":3,"text":"G7"})") == 1, "two chords written in a box go on beats 1 and 3", written);
+        check(countText(written, R"({"beat":1,"text":"Dm7","symbol":"Dm7"},{"beat":3,"text":"G7",)") == 1, "two chords written in a box go on beats 1 and 3", written);
         grid.undo();
         check(countText(grid.chordGrid(), R"("text":"C")") == 1 && countText(grid.chordGrid(), "Dm7") == 0, "and undo at once");
         grid.setChordsIn(measures[0], {});
@@ -498,6 +498,11 @@ int main()
         horn.setTransposed(1, "");
         check(countText(horn.engravingMei(), R"(keysig="2s")") == 0, "and back to concert pitch");
     }
+    // Chords shown short: Δ, ø and ° say their seventh already
+    check(Score::shownChord("C\xCE\x94" "7") == "C\xCE\x94" && Score::shownChord("B\xC3\xB8" "7/F") == "B\xC3\xB8/F"
+            && Score::shownChord("C\xCE\x94" "9") == "C\xCE\x94" "9" && Score::shownChord("C\xCE\x94" "7#11") == "C\xCE\x94#11"
+            && Score::shownChord("D\xC2\xB0" "7") == "D\xC2\xB0" && Score::shownChord("C7") == "C7",
+        "CΔ7 shown CΔ, Bø7/F Bø/F, CΔ9 kept, CΔ7#11 CΔ#11, D°7 D°, C7 kept");
     // Stage directions
     {
         Score stage;

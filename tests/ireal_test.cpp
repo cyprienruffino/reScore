@@ -131,7 +131,7 @@ int main(int argc, char **argv)
         toolkit.SetResourcePath(VEROVIO_DATA);
         check(toolkit.LoadData(score.engravingMei()) && toolkit.GetPageCount() > 0, "and engraves");
         const std::string grid = score.chordGrid();
-        check(grid.find(R"({"beat":3,"text":"C7"})") != std::string::npos && grid.find(R"("rehearsal":"B")") != std::string::npos,
+        check(grid.find(R"({"beat":3,"text":"C7",)") != std::string::npos && grid.find(R"("rehearsal":"B")") != std::string::npos,
             "its chord grid", grid);
 
         // Back as a chart, read again: the same

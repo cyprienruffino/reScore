@@ -729,6 +729,34 @@ void Score::addPageHeader(pugi::xml_node root)
     }
 }
 
+// A chord symbol as shown, as jazz charts write them: Δ already says major
+// seventh, ø half diminished (m7♭5) and ° diminished seventh, so the 7 after
+// them goes (CΔ7 is CΔ, Bø7/F Bø/F, C°7 C°, but CΔ9 stays). The score keeps
+// it as written.
+std::string Score::shownChord(std::string chord)
+{
+    for (const std::string sign : { "\xCE\x94", "\xC3\xB8", "\xC2\xB0" }) { // Δ, ø, °
+        for (size_t at = chord.find(sign + "7"); at != std::string::npos; at = chord.find(sign + "7", at + 1)) {
+            const size_t after = at + sign.size() + 1;
+            if (after >= chord.size() || !std::isdigit((unsigned char)chord[after])) {
+                chord.erase(after - 1, 1);
+            }
+        }
+    }
+    return chord;
+}
+
+void Score::shortenChords(pugi::xml_node root)
+{
+    for (const pugi::xpath_node &found : root.select_nodes("//*[local-name()='harm']")) {
+        const std::string text = found.node().text().get();
+        const std::string shown = shownChord(text);
+        if (shown != text) {
+            found.node().text().set(shown.c_str());
+        }
+    }
+}
+
 std::string Score::engravingMei() const
 {
     pugi::xml_document copy;
@@ -736,6 +764,7 @@ std::string Score::engravingMei() const
     addPageHeader(copy);
     addTablature(copy);
     transposeStaves(copy);
+    shortenChords(copy);
     hideParts(copy);
     joinRests(copy);
     std::ostringstream out;
@@ -885,6 +914,7 @@ std::string Score::excerpt(const std::string &firstMeasure, const std::string &e
         }
     }
     transposeStaves(copy);
+    shortenChords(copy);
     hideParts(copy);
     joinRests(copy);
     removeOrphans(copy);
@@ -1080,7 +1110,8 @@ std::string Score::chordGrid() const
             << R"(","rehearsal":")" << escaped(rehearsal) << R"(","text":")" << escaped(text) << R"(","chords":[)";
         bool firstChord = true;
         for (const auto &[beat, harm] : chordsShown(measure)) {
-            out << (firstChord ? "" : ",") << R"({"beat":)" << number(beat) << R"(,"text":")" << escaped(harm.text().get()) << R"("})";
+            out << (firstChord ? "" : ",") << R"({"beat":)" << number(beat) << R"(,"text":")" << escaped(shownChord(harm.text().get()))
+                << R"(","symbol":")" << escaped(harm.text().get()) << R"("})";
             firstChord = false;
         }
         // The staves shown all repeat the measure before (%)

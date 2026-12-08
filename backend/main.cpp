@@ -937,7 +937,11 @@ private:
                 }
                 painter.drawText(area.adjusted(10, 0, -10, 0), flags, text);
             };
-            if (chords.size() == 1) {
+            if (chords.isEmpty() && measure.value("repeat").toBool()) {
+                // The measure before again
+                font(72, true);
+                painter.drawText(cell, Qt::AlignCenter, QStringLiteral("%"));
+            } else if (chords.size() == 1) {
                 chordText(cell, chords[0].toObject().value("text").toString(), Qt::AlignCenter);
             } else if (chords.size() == 2) {
                 painter.setPen(QPen(Qt::black, 2));

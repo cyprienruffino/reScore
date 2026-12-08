@@ -146,6 +146,8 @@ public:
     // The score as engraved: with a page header holding the title and
     // composer, on the first page only, without the hidden staves
     std::string engravingMei() const;
+    // A chord symbol as pages and the grid show it: CΔ for CΔ7, Bø for Bø7
+    static std::string shownChord(std::string chord);
 
     // What's shown, on pages and in PDFs: staves (by number) and chord
     // symbols can be hidden; the score keeps them. At least one staff stays.
@@ -207,6 +209,7 @@ private:
     void meterOf(pugi::xml_node measure, int *count, int *unit) const;
     void hideParts(pugi::xml_node root) const;
     void joinRests(pugi::xml_node root) const;
+    static void shortenChords(pugi::xml_node root);
     void transposeStaves(pugi::xml_node root) const;
     int writtenSteps(pugi::xml_node staff) const; // diatonic steps written above concert
     pugi::xml_node emptyStaffMeasure(pugi::xml_node staff);

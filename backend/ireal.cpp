@@ -106,6 +106,13 @@ std::string chordToIreal(std::string chord)
     if (!quality.empty() && quality[0] == 'm') {
         quality[0] = '-';
     }
+    // A bare triangle or ø, as reScoreable shows them, is iReal Pro's ^7 or h7
+    for (const char sign : { '^', 'h' }) {
+        const size_t at = quality.find(sign);
+        if (at != std::string::npos && (at + 1 >= quality.size() || !std::isdigit((unsigned char)quality[at + 1]))) {
+            quality.insert(at + 1, "7");
+        }
+    }
     return chord.substr(0, root) + quality + (slash == std::string::npos ? "" : chord.substr(slash));
 }
 
@@ -609,7 +616,9 @@ Song songOf(const std::string &title, const std::string &composer, int fifths, c
             m.marks.push_back(mark);
         }
         for (const QJsonValue &chord : object.value("chords").toArray()) {
-            m.chords.push_back({ chord.toObject().value("beat").toDouble(1), chord.toObject().value("text").toString().toStdString() });
+            // As written (CΔ7, C°), not as shown
+            const QJsonObject object = chord.toObject();
+            m.chords.push_back({ object.value("beat").toDouble(1), object.value(object.contains("symbol") ? "symbol" : "text").toString().toStdString() });
         }
         song.measures.push_back(m);
     }
