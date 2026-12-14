@@ -2880,7 +2880,8 @@ std::string Score::textOf(const std::string &eventId, const std::string &kind) c
     pugi::xml_node measure = ancestor(event, "measure");
     const std::string start = std::string("#") + event.attribute("xml:id").value();
     for (pugi::xml_node text : measure.children(kind.c_str())) {
-        if (start == text.attribute("startid").value()) {
+        // A section mark (reh) belongs to the measure, wherever it starts
+        if (kind == "reh" || start == text.attribute("startid").value()) {
             return text.text().get();
         }
     }
@@ -2973,8 +2974,11 @@ std::string Score::setText(const std::string &eventId, const std::string &kind, 
     pugi::xml_node event = eventOf(byId(eventId));
     pugi::xml_node measure = ancestor(event, "measure");
     pugi::xml_node staff = ancestor(event, "staff");
-    if (!measure || !staff || !isEvent(event.name()) || (kind != "tempo" && kind != "dir")) {
+    if (!measure || !staff || !isEvent(event.name()) || (kind != "tempo" && kind != "dir" && kind != "reh")) {
         return "";
+    }
+    if (kind == "reh") {
+        return setRehearsal(measure.attribute("xml:id").value(), text).empty() ? "" : eventId;
     }
     snapshot();
     const std::string start = std::string("#") + event.attribute("xml:id").value();
@@ -2994,6 +2998,27 @@ std::string Score::setText(const std::string &eventId, const std::string &kind, 
         node.text().set(text.c_str());
     }
     return eventId;
+}
+
+std::string Score::setRehearsal(const std::string &measureId, const std::string &text)
+{
+    pugi::xml_node measure = byId(measureId);
+    if (!measure || std::strcmp(measure.name(), "measure") != 0) {
+        return "";
+    }
+    snapshot();
+    // One a measure, at its start (as the iReal Pro import puts them)
+    while (pugi::xml_node reh = measure.child("reh")) {
+        measure.remove_child(reh);
+    }
+    if (!text.empty()) {
+        pugi::xml_node reh = measure.append_child("reh");
+        reh.append_attribute("xml:id") = newId().c_str();
+        reh.append_attribute("staff") = 1;
+        reh.append_attribute("tstamp") = 1;
+        reh.text().set(text.c_str());
+    }
+    return measureId;
 }
 
 std::string Score::lyricOf(const std::string &noteId) const
@@ -3157,7 +3182,7 @@ std::string Score::describe(const std::string &id) const
         }
         return out;
     };
-    out << R"(,"tempo":")" << escaped(textOf(id, "tempo")) << R"(","text":")" << escaped(textOf(id, "dir")) << '"';
+    out << R"(,"tempo":")" << escaped(textOf(id, "tempo")) << R"(","text":")" << escaped(textOf(id, "dir")) << R"(","rehearsal":")" << escaped(textOf(id, "reh")) << '"';
     // The markings, so the palette shows which are on
     pugi::xml_node event = eventOf(node);
     std::string artics = event.attribute("artic").value();

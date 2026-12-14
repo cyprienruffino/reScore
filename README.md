@@ -20,7 +20,7 @@ MIDI.
   to the selected note), voice 1 or 2, step up or down.
 - **⋯** holds the rest, and shows which are on: staccato, accent, tenuto,
   marcato, fermata, slurs, triplets, chord symbols (built from root, quality
-  and bass), lyrics (typed syllable by syllable), tempo, text, dynamics;
+  and bass), lyrics (typed syllable by syllable), tempo, section marks, text, dynamics;
   inserting, deleting, copying and pasting measures (Copy, then Copy to
   here for several); stage directions (segno, coda, To Coda, Fine, D.C., D.S.
   and their al Fine and al Coda); slashes (a beat each, for chord charts); measure repeats (%,
@@ -43,7 +43,8 @@ MIDI.
   the pen: `C|G` for two in a measure, `C/G` (or C over a line over G) for a
   bass, or a diagonal across the box with a chord in each half; Δ, ø and °
   are read too. The eraser empties a box; a tap opens it in the chord panel,
-  beat by beat. They're the score's own chords. View sets the measures a
+  beat by beat; a tap just above a box sets its section mark (A, B…,
+  empty removes it). They're the score's own chords. View sets the measures a
   row (4, 6 or 8: more rows a page) and the size (down to 55%); the PDF
   follows both. Exports to PDF.
 - **Parts**: show only some staves, with or without the chord symbols (in

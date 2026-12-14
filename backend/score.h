@@ -113,6 +113,8 @@ public:
     // text, like "rit." or "swing"); "" removes it
     std::string setText(const std::string &eventId, const std::string &kind, const std::string &text);
     std::string textOf(const std::string &eventId, const std::string &kind) const;
+    // A measure's section mark (A, B…): "" removes it
+    std::string setRehearsal(const std::string &measureId, const std::string &text);
     std::string lyricOf(const std::string &noteId) const;
 
     // The next or previous note, chord or rest in the same staff, across

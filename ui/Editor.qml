@@ -60,6 +60,8 @@ Rectangle {
     signal chooseExportFolder()
     // The folder exports go to; the backend's until another is chosen
     property string exportFolder: ""
+    // The grid measure whose section mark is being typed
+    property string sectionMeasure: ""
     onGridShownChanged: {
         if (gridShown) {
             command("grid", {})
@@ -673,6 +675,11 @@ Rectangle {
         onSetPerRow: perRow => editor.command("gridColumns", { columns: perRow })
         onBack: { chords.visible = false; editor.gridShown = false }
         onEdit: measure => chords.openMeasure(measure)
+        onEditSection: measure => {
+            chords.visible = false
+            editor.sectionMeasure = measure.id
+            textPanel.open("gridSection", "Section mark at measure " + measure.n + ", like A or B (empty removes it)", measure.rehearsal || "")
+        }
         onCommand: (action, args) => editor.command(action, args)
         onExportPdf: editor.exportGrid()
     }
@@ -702,8 +709,8 @@ Rectangle {
         anchors { left: parent.left; right: parent.right }
         y: editor.height - Math.max(Qt.inputMethod.keyboardRectangle.height, 450) - height
         height: 280
-        onApply: (kind, text) => kind === "harm"
-            ? editor.setChord(text)
+        onApply: (kind, text) => kind === "harm" ? editor.setChord(text)
+            : kind === "gridSection" ? editor.command("gridSection", { measure: editor.sectionMeasure, text: text })
             : editor.command("text", { id: editor.state.selected, kind: kind, text: text })
     }
 

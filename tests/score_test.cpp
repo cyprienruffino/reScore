@@ -394,6 +394,15 @@ int main()
         check(engraves(grid.mei()), "a score edited from its grid engraves");
         grid.undo();
         check(countText(grid.chordGrid(), R"("text":"C")") == 1, "grid edits undo");
+        // Section marks, one a measure: set, replaced, removed
+        grid.setRehearsal(measures[1], "A");
+        grid.setRehearsal(measures[1], "B");
+        check(countText(grid.chordGrid(), R"("rehearsal":"B")") == 1 && countText(grid.mei(), "<reh") == 1, "a section mark is replaced", grid.mei());
+        grid.setRehearsal(measures[1], "");
+        check(countText(grid.mei(), "<reh") == 0, "and removed", grid.mei());
+        grid.undo();
+        check(countText(grid.chordGrid(), R"("rehearsal":"B")") == 1, "section marks undo");
+        grid.setRehearsal(measures[1], "");
         // A box written at once: its chords spread over the beats, in one step
         grid.setChordsIn(measures[0], { "Dm7", "G7" });
         const std::string written = grid.chordGrid();

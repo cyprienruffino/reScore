@@ -17,6 +17,7 @@ Rectangle {
     property bool canRedo: false
     signal back()
     signal edit(var measure)
+    signal editSection(var measure)
     signal command(string action, var args)
     signal exportPdf()
 
@@ -291,6 +292,12 @@ Rectangle {
                     }
                 }
                 MouseArea { anchors.fill: parent; onClicked: grid.edit(cell.modelData) }
+                // Above the box, where the section mark goes: sets it
+                MouseArea {
+                    anchors { left: parent.left; right: parent.right; bottom: parent.top }
+                    height: grid.markRoom
+                    onClicked: grid.editSection(cell.modelData)
+                }
             }
         }
 
@@ -343,7 +350,7 @@ Rectangle {
     Text {
         id: hint
         anchors { left: parent.left; right: parent.right; bottom: parent.bottom; margins: 24 }
-        text: "Write chords in the boxes: C|G for two, C/G for a bass, or a diagonal across with one in each half. The eraser empties a box; a tap opens it. They're the score's chords."
+        text: "Write chords in the boxes: C|G for two, C/G for a bass, or a diagonal across with one in each half. The eraser empties a box; a tap opens it; a tap just above sets its section (A, B…). They're the score's chords."
         wrapMode: Text.Wrap
         font.pixelSize: 22
         color: "#555"

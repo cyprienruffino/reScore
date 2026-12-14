@@ -67,6 +67,7 @@ Rectangle {
                 Chip { text: "chord symbol"; enabled: panel.hasEvent; onClicked: panel.chordSymbol() }
                 Chip { text: "lyrics"; enabled: panel.hasNote; onClicked: panel.lyrics() }
                 Chip { text: "tempo"; enabled: panel.hasEvent; checked: !!panel.selection.tempo; onClicked: panel.text("tempo", "Tempo, like Allegro or Andante", panel.selection.tempo || "") }
+                Chip { text: "section"; enabled: panel.hasEvent; checked: !!panel.selection.rehearsal; onClicked: panel.text("reh", "Section mark at this measure, like A or B (empty removes it)", panel.selection.rehearsal || "") }
                 Chip { text: "text"; enabled: panel.hasEvent; checked: !!panel.selection.text; onClicked: panel.text("dir", "Text above the staff, like rit. or swing", panel.selection.text || "") }
             }
             Flow {

@@ -459,6 +459,13 @@ public:
             selected = m_score.setChordAt(command.value("measure").toString().toStdString(), command.value("beat").toDouble(1),
                 command.value("symbol").toString().toStdString());
             gridEdited = true;
+        } else if (action == "gridSection") {
+            // A section mark set from the grid, on a measure
+            if (!m_score.setRehearsal(command.value("measure").toString().toStdString(),
+                    command.value("text").toString().trimmed().toStdString()).empty()) {
+                selected = m_selected.empty() ? m_score.firstEvent() : m_selected;
+            }
+            gridEdited = true;
         } else if (action == "gridWrite") {
             // Chords written by hand in a box of the grid, in its pixels
             std::vector<handwriting::Stroke> strokes;
