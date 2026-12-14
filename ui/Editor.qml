@@ -669,6 +669,8 @@ Rectangle {
         canRedo: !!editor.state.canRedo
         size: editor.state.gridScale || 100
         onResize: size => editor.command("gridScale", { size: size })
+        perRow: editor.state.gridColumns || 4
+        onSetPerRow: perRow => editor.command("gridColumns", { columns: perRow })
         onBack: { chords.visible = false; editor.gridShown = false }
         onEdit: measure => chords.openMeasure(measure)
         onCommand: (action, args) => editor.command(action, args)

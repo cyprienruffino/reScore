@@ -20,13 +20,17 @@ Rectangle {
     signal command(string action, var args)
     signal exportPdf()
 
-    // Its size, in percent: smaller boxes and text fit more rows on a page
+    // Its size, in percent: smaller boxes and text fit more rows on a page;
+    // and its boxes a row (4, 6 or 8): narrower boxes, a little less tall (more
+    // rows a page, the chords still large enough to read)
     property int size: 100
     signal resize(int size)
     readonly property real s: size / 100
-    readonly property int columns: 4
+    property int perRow: 4
+    signal setPerRow(int perRow)
+    readonly property int columns: perRow
     readonly property real boxWidth: (width - 48) / columns
-    readonly property real boxHeight: Math.round(boxWidth * 0.62 * s)
+    readonly property real boxHeight: Math.round((width - 48) / 4 * 0.62 * s * (columns === 8 ? 0.7 : columns === 6 ? 0.8 : 1))
     readonly property real markRoom: Math.round(40 * s) // above a row, for rehearsal marks
     readonly property real rowHeight: boxHeight + markRoom + 4
     readonly property int rowsPerPage: Math.max(1, Math.floor((body.height - 16) / rowHeight))
@@ -122,6 +126,39 @@ Rectangle {
     // a swipe down opens AppLoad's menu
     MouseArea { anchors { fill: parent; topMargin: 12 } }
 
+    // Boxes a row, and their size
+    Rectangle {
+        id: viewPanel
+        z: 20
+        visible: false
+        anchors { top: header.bottom; right: parent.right; rightMargin: 12 }
+        width: 520
+        height: viewColumn.implicitHeight + 40
+        border.width: 3
+        radius: 8
+        MouseArea { anchors.fill: parent }
+        Column {
+            id: viewColumn
+            anchors { fill: parent; margins: 20 }
+            spacing: 14
+            Text { text: "Boxes a row"; font.pixelSize: 26 }
+            Row {
+                spacing: 10
+                Repeater {
+                    model: [4, 6, 8]
+                    delegate: Chip { width: 96; text: modelData; checked: grid.perRow === modelData; onClicked: grid.setPerRow(modelData) }
+                }
+            }
+            Text { text: "Size " + grid.size + "%"; font.pixelSize: 26 }
+            Row {
+                spacing: 10
+                Chip { width: 96; text: "−"; enabled: grid.size > 55; onClicked: grid.resize(Math.max(55, grid.size - 15)) }
+                Chip { width: 96; text: "+"; enabled: grid.size < 100; onClicked: grid.resize(Math.min(100, grid.size + 15)) }
+                Chip { width: 120; text: "Close"; onClicked: viewPanel.visible = false }
+            }
+        }
+    }
+
     Item {
         id: header
         anchors { top: parent.top; left: parent.left; right: parent.right }
@@ -138,9 +175,8 @@ Rectangle {
             id: controls
             anchors { right: parent.right; rightMargin: 12; verticalCenter: parent.verticalCenter }
             spacing: 8
-            // Smaller or larger boxes
-            PaletteButton { width: 56; height: 76; text: "−"; enabled: grid.size > 55; onClicked: grid.resize(Math.max(55, grid.size - 15)) }
-            PaletteButton { width: 56; height: 76; text: "+"; enabled: grid.size < 100; onClicked: grid.resize(Math.min(100, grid.size + 15)) }
+            // Boxes a row, and their size
+            Chip { width: 96; text: "View"; checked: viewPanel.visible; onClicked: viewPanel.visible = !viewPanel.visible }
             PaletteButton { width: 56; height: 76; text: "‹"; enabled: grid.page > 1; onClicked: grid.page-- }
             Text {
                 width: 70; height: 76
@@ -230,7 +266,7 @@ Rectangle {
                     anchors.centerIn: parent
                     visible: !!cell.modelData.repeat && cell.chords.length === 0
                     text: "%"
-                    font.pixelSize: Math.round(40 * grid.s)
+                    font.pixelSize: Math.round(grid.boxHeight * 0.45)
                     font.bold: true
                 }
                 Repeater {
@@ -245,9 +281,10 @@ Rectangle {
                         width: count === 1 ? cell.width - 16 : count === 2 ? cell.width / 2 : slice
                         height: count === 2 ? cell.height / 2 - 8 : cell.height
                         text: modelData.text
-                        font.pixelSize: Math.round((count <= 2 ? 34 : count === 3 ? 26 : 22) * grid.s)
+                        // As large as the box allows, smaller only to fit
+                        font.pixelSize: Math.round(grid.boxHeight * (count === 1 ? 0.5 : count === 2 ? 0.36 : count === 3 ? 0.3 : 0.26))
                         font.bold: true
-                        fontSizeMode: Text.HorizontalFit
+                        fontSizeMode: Text.Fit
                         minimumPixelSize: 12
                         horizontalAlignment: Text.AlignHCenter
                         verticalAlignment: Text.AlignVCenter

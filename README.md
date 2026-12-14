@@ -38,13 +38,14 @@ MIDI.
   string with the pen to set its fret: tap it for the fret pad, or write the
   number right on the string, over its beat. Saved,
   and exported to MuseScore and MusicXML, with its frets.
-- **Chord grid** (Grid, at the top): the score's chord symbols, four measures
-  a row, with repeats and rehearsal marks. **Write chords in the boxes** with
+- **Chord grid** (Grid, at the top): the score's chord symbols, four, six or
+  eight measures a row, with repeats and rehearsal marks. **Write chords in the boxes** with
   the pen: `C|G` for two in a measure, `C/G` (or C over a line over G) for a
   bass, or a diagonal across the box with a chord in each half; Δ, ø and °
   are read too. The eraser empties a box; a tap opens it in the chord panel,
-  beat by beat. They're the score's own chords. − and + make the boxes
-  smaller (down to 55%, more rows a page) or larger. Exports to PDF.
+  beat by beat. They're the score's own chords. View sets the measures a
+  row (4, 6 or 8: more rows a page) and the size (down to 55%); the PDF
+  follows both. Exports to PDF.
 - **Parts**: show only some staves, with or without the chord symbols (in
   ⋯): to read and edit the bass line alone, say, and export it as its own
   PDF. The score keeps everything; it's only hidden. **Rests joined** shows

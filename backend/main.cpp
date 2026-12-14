@@ -560,6 +560,12 @@ public:
                 m_page = page;
             }
             edited = false;
+        } else if (action == "gridColumns") {
+            // The chord grid's boxes a row, kept for every score (and its PDF)
+            const int columns = command.value("columns").toInt(4);
+            m_settings["gridColumns"] = columns == 6 || columns == 8 ? columns : 4;
+            writeFile(settingsPath(), QJsonDocument(m_settings).toJson());
+            edited = false;
         } else if (action == "gridScale") {
             // The chord grid's size, kept for every score
             m_settings["gridScale"] = std::clamp(command.value("size").toInt(100), 40, 100);
@@ -868,7 +874,10 @@ private:
             return;
         }
         painter.setRenderHint(QPainter::Antialiasing);
-        const double margin = 150, width = writer.width() - 2 * margin, box = width / 4, rowHeight = box * 0.62;
+        // As many boxes a row as on the screen
+        const int columns = m_settings.value("gridColumns").toInt(4);
+        const double margin = 150, width = writer.width() - 2 * margin, box = width / columns;
+        const double rowHeight = width / 4 * 0.62 * (columns == 8 ? 0.7 : columns == 6 ? 0.8 : 1);
         auto font = [&](double pixels, bool bold) {
             QFont f(QStringLiteral("Noto Sans"));
             f.setPixelSize(int(pixels));
@@ -889,7 +898,7 @@ private:
         };
         header();
         for (int i = 0; i < measures.size(); i++) {
-            if (i % 4 == 0 && i > 0) {
+            if (i % columns == 0 && i > 0) {
                 y += rowHeight + 40;
                 if (y + rowHeight > writer.height() - margin) {
                     writer.newPage();
@@ -897,7 +906,7 @@ private:
                 }
             }
             const QJsonObject measure = measures[i].toObject();
-            const QRectF cell(margin + (i % 4) * box, y, box, rowHeight);
+            const QRectF cell(margin + (i % columns) * box, y, box, rowHeight);
             painter.setPen(QPen(Qt::black, 4));
             painter.drawRect(cell);
             // Barlines: repeats and double or final bars
@@ -930,16 +939,17 @@ private:
             }
             const QJsonArray chords = measure.value("chords").toArray();
             auto chordText = [&](const QRectF &area, const QString &text, int flags) {
-                double size = chords.size() <= 2 ? 64 : 48;
+                // As large as the box allows, smaller only to fit
+                double size = rowHeight * (chords.size() == 1 ? 0.34 : chords.size() == 2 ? 0.26 : 0.2);
                 font(size, true);
-                while (size > 30 && painter.fontMetrics().horizontalAdvance(text) > area.width() - 20) {
+                while (size > 24 && painter.fontMetrics().horizontalAdvance(text) > area.width() - 20) {
                     font(size -= 4, true);
                 }
                 painter.drawText(area.adjusted(10, 0, -10, 0), flags, text);
             };
             if (chords.isEmpty() && measure.value("repeat").toBool()) {
                 // The measure before again
-                font(72, true);
+                font(rowHeight * 0.4, true);
                 painter.drawText(cell, Qt::AlignCenter, QStringLiteral("%"));
             } else if (chords.size() == 1) {
                 chordText(cell, chords[0].toObject().value("text").toString(), Qt::AlignCenter);
@@ -1157,6 +1167,7 @@ private:
         m_appload.send(MSG_STATE, json({ { "title", QString::fromStdString(m_score.title()) },
             { "composer", QString::fromStdString(m_score.composer()) },
             { "fifths", m_score.keyFifths() }, { "scale", m_engraver.scale() }, { "gridScale", m_settings.value("gridScale").toInt(100) },
+            { "gridColumns", m_settings.value("gridColumns").toInt(4) },
             { "path", m_path }, { "page", m_page }, { "pages", pages },
             { "image", imagePath }, { "layout", layoutPath },
             { "selected", QString::fromStdString(m_selected) }, { "selection", selection },
