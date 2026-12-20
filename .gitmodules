@@ -1,3 +1,6 @@
 [submodule "third_party/verovio"]
 	path = third_party/verovio
 	url = https://github.com/rism-digital/verovio.git
+[submodule "xochitl-helpers"]
+	path = xochitl-helpers
+	url = https://github.com/cyprienruffino/xochitl-helpers.git
