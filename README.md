@@ -107,6 +107,21 @@ please say how it went in an
 
 To update, do the same with the new release, with reScoreable closed.
 
+## With reNix
+
+[reNix](https://github.com/cyprienruffino/reNix) builds and installs it, from
+its `package.nix`. In your config's flake inputs:
+
+```nix
+rescoreable = { url = "git+https://github.com/cyprienruffino/reScoreable?submodules=1"; flake = false; };
+```
+
+and in its home-manager configuration:
+
+```nix
+remarkable.appload.apps.rescoreable.src = inputs.rescoreable;
+```
+
 ## Building
 
 The backend is C++ (Verovio, the score model, the converter); the frontend
