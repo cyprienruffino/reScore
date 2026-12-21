@@ -1,0 +1,22 @@
+# Publishing a release on GitHub attaches the app, built for the tablets, to it
+name: Release
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      cmake-args: -DRM_TABLET=ON
+      tag:
+        description: The release to build again
+        required: true
+
+jobs:
+  release:
+    uses: cyprienruffino/reNix-devtools/.github/workflows/appload-release.yml@master
+    with:
+      name: rescoreable
+      cmake-args: -DRM_TABLET=ON
+      tag: ${{ inputs.tag }}
+    permissions:
+      contents: write

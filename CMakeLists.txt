@@ -8,20 +8,19 @@ if(NOT CMAKE_BUILD_TYPE)
     set(CMAKE_BUILD_TYPE Release)
 endif()
 
-# On the tablet, the backend uses the tablet's own Qt: compiled against Qt 6
-# headers of the PC (any 6.x up to the tablet's 6.10), linked against the
-# libraries copied by scripts/fetch-sysroot.sh. libstdc++ is linked
+# On the tablet, the backend uses the tablet's own Qt: compiled against Qt
+# 6.10's headers and linked against nixpkgs' aarch64 Qt 6.10 libraries, which
+# the dev shell gives (RM_TABLET_QT), like the tablet's. libstdc++ is linked
 # dynamically like Qt's; the tablet's (GCC 15) is newer than the cross
 # compiler's.
 option(RM_TABLET "Build for the tablet, against its Qt" OFF)
 if(RM_TABLET)
-    set(RM_SYSROOT ${CMAKE_SOURCE_DIR}/build-rm/sysroot CACHE PATH "The tablet's Qt libraries (scripts/fetch-sysroot.sh)")
-    set(SYSROOT ${RM_SYSROOT})
+    set(RM_TABLET_QT "$ENV{RM_TABLET_QT}" CACHE PATH "aarch64 Qt 6.10 libraries to link against (the dev shell sets it)")
+    set(SYSROOT ${RM_TABLET_QT})
     if(NOT EXISTS ${SYSROOT}/libQt6Gui.so.6)
-        message(FATAL_ERROR "No tablet Qt libraries in ${SYSROOT}: run scripts/fetch-sysroot.sh")
+        message(FATAL_ERROR "No aarch64 Qt libraries in RM_TABLET_QT (${SYSROOT}): build in the dev shell, nix develop")
     endif()
-    # Qt's headers: QT_HEADERS holds QtCore, QtGui... (the dev shell sets it;
-    # elsewhere, like /usr/include/x86_64-linux-gnu/qt6 on Debian)
+    # Qt's headers: QT_HEADERS holds QtCore, QtGui... (the dev shell sets it)
     set(QT_HEADERS "$ENV{QT_HEADERS}" CACHE PATH "Qt 6 headers")
     set(QT_SVG_HEADERS "$ENV{QT_SVG_HEADERS}" CACHE PATH "Qt SVG headers, if not with the others")
     if(NOT QT_SVG_HEADERS)

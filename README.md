@@ -89,31 +89,23 @@ even on long scores.
 
 ## Installing
 
-You need a reMarkable Paper Pro or Paper Pro Move in developer mode, with
-[xovi](https://github.com/asivery/xovi) and
-[AppLoad](https://github.com/asivery/rm-appload) installed. reScoreable is
-built for the Paper Pro family, against the tablet's Qt 6.10. It's tested on
-the Paper Pro Move; on the Paper Pro, its screens were checked at that
-tablet's resolution but not on the device itself. If you try it there,
-please say how it went in an
-[issue](https://github.com/cyprienruffino/reScoreable/issues).
+The tablet needs [xovi](https://github.com/asivery/xovi) and
+[AppLoad](https://github.com/asivery/rm-appload).
 
-1. Download `rescoreable-<version>-aarch64.tar.gz` from the
-   [releases](https://github.com/cyprienruffino/reScoreable/releases).
-2. Copy it to the tablet and unpack it into AppLoad's folder (over USB, the
-   tablet is `10.11.99.1`):
-   ```sh
-   scp rescoreable-*-aarch64.tar.gz root@10.11.99.1:
-   ssh root@10.11.99.1 'tar -xzf rescoreable-*-aarch64.tar.gz -C /home/root/xovi/exthome/appload/'
-   ```
-3. On the tablet, open AppLoad and tap **Reload**, then **reScoreable**.
+To install the latest release from a PC, with the tablet in developer mode
+and connected over USB (or replace `10.11.99.1` with its address on Wi-Fi):
 
-To update, do the same with the new release, with reScoreable closed.
+```sh
+curl -L https://github.com/cyprienruffino/reScoreable/releases/latest/download/rescoreable-aarch64.tar.gz | ssh root@10.11.99.1 'tar -xzf - -C /home/root/xovi/exthome/appload/'
+```
 
-## With reNix
+then tap **Reload** in AppLoad's menu, then **reScoreable**. To update, run
+it again with reScoreable closed: your scores stay as they are. SSH asks for
+the tablet's password, shown in its settings on the *Copyrights and
+licenses* page.
 
-[reNix](https://github.com/cyprienruffino/reNix) builds and installs it, from
-its `package.nix`. In your config's flake inputs:
+Or, with [reNix](https://github.com/cyprienruffino/reNix), which builds it
+from its `package.nix`, add the repo to your configuration's flake inputs:
 
 ```nix
 rescoreable = { url = "git+https://github.com/cyprienruffino/reScoreable?submodules=1"; flake = false; };
@@ -125,70 +117,43 @@ and in its home-manager configuration:
 remarkable.appload.apps.rescoreable.src = inputs.rescoreable;
 ```
 
+It's tested on the Paper Pro Move; on the Paper Pro, its screens were
+checked at that tablet's resolution but not on the device itself. If you
+try it there, please say how it went in an
+[issue](https://github.com/cyprienruffino/reScoreable/issues).
+
 ## Building
 
 The backend is C++ (Verovio, the score model, the converter); the frontend
-is QML, run by AppLoad inside xochitl. The tablet build compiles against Qt
-6 headers from the PC and links against the tablet's own Qt libraries,
-which `scripts/fetch-sysroot.sh` copies from it over ssh; the backend then
-runs on the Qt that xochitl uses.
+is QML, run by AppLoad inside xochitl. Everything needed is in the dev
+shell, `nix develop`: [reNix-devtools](https://github.com/cyprienruffino/reNix-devtools)'
+shell, plus Qt SVG.
 
 ```sh
 git clone --recursive https://github.com/cyprienruffino/reScoreable
 cd reScoreable
+nix develop
 ```
 
-### With Nix
-
-In `nix develop` ([reNix-devtools](https://github.com/cyprienruffino/reNix-devtools)'
-dev shell, plus Qt SVG):
+On a PC, with the tests:
 
 ```sh
-# On a PC
-cmake -B build-pc -G Ninja && cmake --build build-pc
+cmake -B build-pc -G Ninja && cmake --build build-pc && ctest --test-dir build-pc
 cmake --install build-pc --prefix dist-pc/rescoreable
 QML_XHR_ALLOW_FILE_READ=1 appload-run dist-pc/rescoreable
+```
 
-# For the tablet
-scripts/fetch-sysroot.sh
+For the tablet, as in the releases: the backend runs on the Qt that
+xochitl uses. It's compiled and linked against Qt 6.10 for aarch64 from
+nixpkgs, like the tablet's, which the dev shell gives. (The reNix package
+brings its own Qt instead.)
+
+```sh
 cmake -B build-rm/app -G Ninja -DCMAKE_TOOLCHAIN_FILE=$RM_TOOLCHAIN_FILE -DRM_TABLET=ON
 cmake --build build-rm/app
 cmake --install build-rm/app --prefix dist/rescoreable
 rm-deploy dist/rescoreable
 ```
-
-### Without Nix
-
-You need an aarch64 cross compiler (GCC 13 or newer), CMake, Ninja, and Qt 6
-(up to 6.10) with Qt SVG for the headers and `rcc`. On Debian 13 or Ubuntu
-24.04:
-
-```sh
-sudo apt install g++-aarch64-linux-gnu cmake ninja-build qt6-base-dev qt6-base-dev-tools qt6-svg-dev
-```
-
-Then, with the tablet reachable over ssh as `root@10.11.99.1`:
-
-```sh
-scripts/fetch-sysroot.sh root@10.11.99.1
-cmake -B build-rm/app -G Ninja -DCMAKE_TOOLCHAIN_FILE=cmake/aarch64-linux-gnu.cmake -DRM_TABLET=ON \
-    -DQT_HEADERS=/usr/include/x86_64-linux-gnu/qt6 -DRCC_EXECUTABLE=/usr/lib/qt6/libexec/rcc
-cmake --build build-rm/app
-cmake --install build-rm/app --prefix dist/rescoreable
-scp -r dist/rescoreable root@10.11.99.1:/home/root/xovi/exthome/appload/
-```
-
-and tap **Reload** in AppLoad. Elsewhere:
-
-- `QT_HEADERS` is the folder holding `QtCore`, `QtGui`… (`qmake6 -query
-  QT_INSTALL_HEADERS` tells it). If Qt SVG's headers are in another folder,
-  add `-DQT_SVG_HEADERS=…`.
-- `rcc` is in Qt's `libexec` folder (`qmake6 -query QT_INSTALL_LIBEXECS`).
-- Another cross compiler: `-DRM_CROSS_PREFIX=aarch64-none-linux-gnu-` for
-  `aarch64-none-linux-gnu-g++`, for instance.
-
-The tests run on a PC: `cmake -B build-pc -G Ninja && cmake --build build-pc
-&& ctest --test-dir build-pc` (needs Qt 6 with Qt SVG for the PC).
 
 ## Handwriting
 
