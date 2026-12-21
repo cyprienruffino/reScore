@@ -6,7 +6,6 @@ on:
     types: [published]
   workflow_dispatch:
     inputs:
-      cmake-args: -DRM_TABLET=ON
       tag:
         description: The release to build again
         required: true
