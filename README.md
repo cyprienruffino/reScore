@@ -1,88 +1,91 @@
 # reScoreable
 
-A music score reader and editor for the reMarkable Paper Pro and Paper Pro Move, as an
-[AppLoad](https://github.com/asivery/rm-appload) app. Write notes with the
-pen, read and edit MuseScore files, export PDFs. Based on [Verovio](https://www.verovio.org/index.xhtml)
-
-Reads and writes MuseScore (`.mscz`), MusicXML and MEI; exports PDF and
-MIDI.
+A music score reader and editor for the reMarkable Paper Pro and Paper Pro
+Move, as an [AppLoad](https://github.com/asivery/rm-appload) app: write
+notes with the pen, edit chord charts, read and turn pages hands-free.
+Reads and writes MuseScore (`.mscz`), MusicXML, MEI and iReal Pro charts;
+exports PDF and MIDI. Engraving by [Verovio](https://www.verovio.org).
 
 ![Ode to Joy, on the tablet](docs/tablet.png)
+
+## Features
+
+### Writing and editing
 
 - **Write with the pen**: pick a duration in the palette, touch the staff
   where the note goes; the eraser end turns notes back into rests. Measures
   stay full: a note takes the time it needs from what follows, or leaves
   rests behind, aligned to the beats. The key signature applies by itself;
   eighths and shorter are beamed by beat.
-- **Select** with a finger, or with the pen after turning on the pointer (the
-  first palette button). Palette buttons act on the selection: duration,
-  dot, rest, accidentals, tie, chord (**+♪**: then each pen tap adds a pitch
-  to the selected note), voice 1 or 2, step up or down.
-- **⋯** holds the rest, and shows which are on: staccato, accent, tenuto,
-  marcato, fermata, slurs, triplets, chord symbols (built from root, quality
-  and bass), lyrics (typed syllable by syllable), tempo, section marks, text, dynamics;
-  inserting, deleting, copying and pasting measures (Copy, then Copy to
-  here for several); stage directions (segno, coda, To Coda, Fine, D.C., D.S.
-  and their al Fine and al Coda); slashes (a beat each, for chord charts); measure repeats (%,
-  shown in the chord grid too); repeat, double and final
-  barlines; the staff's clef, the key, and transposing the whole score.
+- **Select** with a finger, or with the pen after turning on the pointer
+  (the first palette button). Palette buttons act on the selection:
+  duration, dot, rest, accidentals, tie, chord (**+♪**: then each pen tap
+  adds a pitch to the selected note), voice 1 or 2, step up or down.
+- **⋯** has the rest: staccato, accent, tenuto, marcato, fermata, slurs,
+  triplets, chord symbols (root, quality and bass), lyrics, tempo, section
+  marks, text, dynamics; inserting, deleting, copying and pasting measures;
+  segno, coda, To Coda, Fine, D.C., D.S. and their al Fine and al Coda;
+  slashes (a beat each, for chord charts); measure repeats (%); repeat,
+  double and final barlines; the clef, the key, and transposing the whole
+  score.
+- Unlimited undo and redo. Tap the title to change it and the composer.
+
+### Notation
+
 - **Any clef**: treble, bass, piano (grand staff), treble 8vb, bass 8vb,
   alto, tenor.
-- **Transposing instruments**: a staff can be shown written for B♭, E♭, F or
-  A instruments (⋯ → Written for), with its key and chord symbols; the score
-  stays at concert pitch, and what's written on that staff is read as
-  written for it. With the other staves hidden, it's that player's part.
+- **Transposing instruments**: a staff can be written for B♭, E♭, F or A
+  instruments (⋯ → Written for), with its key and chord symbols. The score
+  stays at concert pitch; what's written on that staff is read as written
+  for the instrument.
 - **Tablature** for 4-string bass and 6-string guitar, under a staff (**Bass
-  + tab** or **Guitar + tab** for a new score, or ⋯ → Tablature). It shows the
-  staff's notes on strings and frets, chosen near the previous note. Touch a
-  string with the pen to set its fret: tap it for the fret pad, or write the
-  number right on the string, over its beat. Saved,
-  and exported to MuseScore and MusicXML, with its frets.
-- **Chord grid** (Grid, at the top): the score's chord symbols, four, six or
-  eight measures a row, with repeats and rehearsal marks. **Write chords in the boxes** with
-  the pen: `C|G` for two in a measure, `C/G` (or C over a line over G) for a
-  bass, or a diagonal across the box with a chord in each half; Δ, ø and °
-  are read too. The eraser empties a box; a tap opens it in the chord panel,
-  beat by beat; a tap just above a box sets its section mark (A, B…,
-  empty removes it). They're the score's own chords. View sets the measures a
-  row (4, 6 or 8: more rows a page) and the size (down to 55%); the PDF
-  follows both. Exports to PDF.
-- **Parts**: show only some staves, with or without the chord symbols (in
-  ⋯): to read and edit the bass line alone, say, and export it as its own
-  PDF. The score keeps everything; it's only hidden. **Rests joined** shows
-  measures of rest in a row as one multi-measure rest, as in printed parts.
-- **Pages**: swipe left or right, or tap the page's edges. **Read** shows the
-  page on the whole screen; tap its right or left part to turn pages.
-- **Folders** in the score list: **New folder…**, tap one to go in, **Back**
-  to come out; **Edit list** moves scores between folders (their ink and
-  setlists follow) and deletes empty folders.
-- **Setlists** (in the score list): scores in the order of a gig. **Play**
-  reads them one after the other: turning past a score's last page opens the
-  next one, and back past its first page, the previous one's last.
-- Unlimited undo and redo; tap the title to change it and the composer.
-- **Files**: scores are [MEI](https://music-encoding.org) files, saved after
-  every edit in `~/.local/share/score/scores`. **Open…** imports MEI,
-  MusicXML and MuseScore files (`.mscz`, `.mscx`, MuseScore 1 to 4) from the
-  tablet, and iReal Pro charts (the HTML files iReal Pro exports, a score per
-  chart: slashes under the chords, with sections, repeats, endings, % and
-  D.S./D.C. directions). A playlist of many charts, like the forums' Jazz
-  1460, becomes a **library** at the top of the score list instead: search it
-  by title or composer, and tap a chart to open it as a score (kept in a
-  folder named after the library). **iReal Pro…** (in the score list) gets
-  them on the tablet over Wi-Fi: iReal Pro's main playlists (Jazz 1460,
-  Brazilian 220, Pop 400, Blues 50, Latin 50, Country 50) in a tap, or the
-  links on any page (a forum thread's address). The Wi-Fi page takes a
-  pasted `irealb://` link too. **Export** writes the score as a PDF on A4 into My
-  files (the staves shown, or the chord grid), or as a MuseScore, MusicXML,
-  MEI or MIDI file into a folder of the tablet, or its chord grid as an iReal
-  Pro chart. **Share over Wi-Fi** (in the score list) serves a page on the
-  local network, at `http://<the tablet's address>:8080`, for downloading
-  scores as MEI, MuseScore, MusicXML or iReal Pro, and adding MEI, MusicXML,
-  MuseScore or iReal Pro files.
+  + tab** or **Guitar + tab** for a new score, or ⋯ → Tablature): the
+  staff's notes on strings and frets. Touch a string with the pen to set its
+  fret, by tapping for the fret pad or writing the number on the string.
+  Exported to MuseScore and MusicXML.
 
-Engraving is [Verovio](https://www.verovio.org)'s, drawn with the tablet's
-own Qt; the MuseScore converter is `backend/mscz` (see its README for what
-it keeps). An edit takes about 0.15 s, even on long scores.
+### Chord grid
+
+**Grid**, at the top, shows the score's chord symbols four, six or eight
+measures a row, with repeats and rehearsal marks. **Write chords in the
+boxes** with the pen: `C|G` for two in a measure, `C/G` (or C over a line
+over G) for a bass, or a diagonal across the box with a chord in each half;
+Δ, ø and ° are read too. The eraser empties a box, a tap opens it in the
+chord panel, a tap just above it sets its section mark. View sets the
+measures a row and the size; the PDF export follows both.
+
+### Reading
+
+- **Pages**: swipe, or tap the page's edges. **Read** shows the page on the
+  whole screen; tap its right or left part to turn pages.
+- **Parts**: show only some staves, with or without the chord symbols, to
+  read or export one player's part. **Rests joined** shows measures of rest
+  in a row as one multi-measure rest.
+- **Setlists**: scores in the order of a gig. **Play** reads them one after
+  the other, turning from a score's last page to the next score.
+- **Folders** in the score list.
+
+### Files and sharing
+
+- Scores are [MEI](https://music-encoding.org) files, saved after every edit
+  in `~/.local/share/score/scores`.
+- **Open…** imports MEI, MusicXML and MuseScore files (`.mscz`, `.mscx`,
+  MuseScore 1 to 4) from the tablet, and iReal Pro charts: slashes under
+  the chords, with sections, repeats, endings and directions. A playlist of
+  many charts, like Jazz 1460, becomes a searchable **library** in the score
+  list.
+- **iReal Pro…** downloads charts over Wi-Fi: iReal Pro's main playlists in
+  a tap, or the links on any web page.
+- **Export** writes a PDF into My files (the staves shown, or the chord
+  grid), a MuseScore, MusicXML, MEI or MIDI file into a folder of the
+  tablet, or the chord grid as an iReal Pro chart.
+- **Share over Wi-Fi** serves a page on the local network, at
+  `http://<the tablet's address>:8080`, to download scores in any of those
+  formats and to add files.
+
+Verovio's SVG is drawn with the tablet's own Qt. The MuseScore converter is
+`backend/mscz` (its README says what it keeps). An edit takes about 0.15 s,
+even on long scores.
 
 ## Installing
 
@@ -137,8 +140,8 @@ cd reScoreable
 
 ### With Nix
 
-In `nix develop` (the [SDK](https://github.com/cyprienruffino/cyps-remarkable-tools)'s
-shell, plus Qt SVG):
+In `nix develop` ([remarkable-tools](https://github.com/cyprienruffino/remarkable-tools)'
+dev shell, plus Qt SVG):
 
 ```sh
 # On a PC
@@ -230,6 +233,21 @@ strokes from a file, a stroke per line (`x,y x,y …`).
 - `backend/mscz/`: MEI ↔ MuseScore conversion.
 - Tests: `ctest` in `build-pc` (the score model, page layouts, the MuseScore
   converter); `build-pc/render` renders an MEI file like the app does.
+
+### Pitfalls
+
+- The backend's main loop is `poll()`, not Qt's: anything asynchronous from
+  Qt (`QNetworkAccessManager`) runs on a thread with its own `QEventLoop`.
+- An edit command that returns no selection is taken as "nothing changed":
+  no save, no redraw. Edits that select nothing return the current
+  selection.
+- Qt sets the C locale: SVG numbers aren't written with `std::to_string` or
+  read with `sscanf`.
+- Verovio: a `pgHead` needs `func="first"` or `"all"`; an excerpt can't hide
+  a meter (it's stripped); excerpts after the first system need `labelAbbr`.
+- Chord spellings shown differently from how they're written (Δ, ø and °
+  without the 7) are in `Score::shownChord`: the grid's JSON has both
+  `text`, as shown, and `symbol`, as written.
 
 ## License
 

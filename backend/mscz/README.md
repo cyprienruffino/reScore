@@ -1,6 +1,6 @@
 # mscz: MuseScore import and export
 
-Converts Score's MEI 5 files to MuseScore files (`.mscz`, `.mscx`) and back.
+Converts reScoreable's MEI 5 files to MuseScore files (`.mscz`, `.mscx`) and back.
 Qt-free C++20; it needs only pugixml and miniz, both bundled with Verovio.
 
 ```cpp
