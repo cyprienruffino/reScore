@@ -13,7 +13,7 @@ on:
 
 jobs:
   release:
-    uses: cyprienruffino/reNix-devtools/.github/workflows/appload-release.yml@master
+    uses: cyprienruffino/reNix-devtools/.github/workflows/appload-release.yml@main
     with:
       name: rescoreable
       cmake-args: -DRM_TABLET=ON
