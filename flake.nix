@@ -1,7 +1,7 @@
 {
   description = "reScoreable: a music score editor for the reMarkable Paper Pro Move";
 
-  inputs.remarkable-sdk.url = "git+https://github.com/cyprienruffino/cyps-remarkable-tools";
+  inputs.remarkable-sdk.url = "github:cyprienruffino/remarkable-appload-devtools";
 
   outputs = { remarkable-sdk, ... }:
     let
