@@ -140,7 +140,7 @@ cd reScoreable
 
 ### With Nix
 
-In `nix develop` ([remarkable-appload-devtools](https://github.com/cyprienruffino/remarkable-appload-devtools)'
+In `nix develop` ([renix-devtools](https://github.com/cyprienruffino/reNix-devtools)'
 dev shell, plus Qt SVG):
 
 ```sh
