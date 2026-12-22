@@ -696,7 +696,7 @@ struct Reader {
                 c.endid = ee.id;
                 if (name == "phrase") w->add("phrase marks read as slurs");
             } else if (c.kind == Control::Mark) {
-                // From reScoreable's @type, or from the function and text
+                // From reScore's @type, or from the function and text
                 const std::string func = attr(n, "func"), text = trim(textOf(n));
                 c.mark = attr(n, "type");
                 if (markText(c.mark).empty() && c.mark != "segno" && c.mark != "coda") {

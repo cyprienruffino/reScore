@@ -1,4 +1,4 @@
-# reScoreable: sheet music and chord grids, written with the pen. Its
+# reScore: sheet music and chord grids, written with the pen. Its
 # backend renders scores with Qt (offscreen): here it brings its own Qt,
 # rather than linking against the tablet's (the RM_TABLET build).
 #

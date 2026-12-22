@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.16)
-project(rescoreable LANGUAGES CXX)
+project(rescore LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -87,7 +87,7 @@ add_custom_command(
 )
 add_custom_target(resources ALL DEPENDS ${CMAKE_BINARY_DIR}/resources.rcc)
 
-# The AppLoad application directory: cmake --install <build> --prefix dist/rescoreable.
+# The AppLoad application directory: cmake --install <build> --prefix dist/rescore.
 # Verovio's fonts and glyphs go in backend/verovio, next to the backend.
 install(TARGETS entry DESTINATION backend)
 install(FILES manifest.json icon.png LICENSE ${CMAKE_BINARY_DIR}/resources.rcc DESTINATION .)

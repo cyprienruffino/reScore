@@ -14,7 +14,7 @@ jobs:
   release:
     uses: cyprienruffino/reNix-devtools/.github/workflows/appload-release.yml@main
     with:
-      name: rescoreable
+      name: rescore
       cmake-args: -DRM_TABLET=ON
       tag: ${{ inputs.tag }}
     permissions:

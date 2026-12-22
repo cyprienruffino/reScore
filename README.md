@@ -1,4 +1,4 @@
-# reScoreable
+# reScore
 
 A music score reader and editor for the reMarkable Paper Pro and Paper Pro
 Move, as an [AppLoad](https://github.com/asivery/rm-appload) app: write
@@ -96,11 +96,11 @@ To install the latest release from a PC, with the tablet in developer mode
 and connected over USB (or replace `10.11.99.1` with its address on Wi-Fi):
 
 ```sh
-curl -L https://github.com/cyprienruffino/reScoreable/releases/latest/download/rescoreable-aarch64.tar.gz | ssh root@10.11.99.1 'tar -xzf - -C /home/root/xovi/exthome/appload/'
+curl -L https://github.com/cyprienruffino/reScore/releases/latest/download/rescore-aarch64.tar.gz | ssh root@10.11.99.1 'tar -xzf - -C /home/root/xovi/exthome/appload/'
 ```
 
-then tap **Reload** in AppLoad's menu, then **reScoreable**. To update, run
-it again with reScoreable closed: your scores stay as they are. SSH asks for
+then tap **Reload** in AppLoad's menu, then **reScore**. To update, run
+it again with reScore closed: your scores stay as they are. SSH asks for
 the tablet's password, shown in its settings on the *Copyrights and
 licenses* page.
 
@@ -108,19 +108,19 @@ Or, with [reNix](https://github.com/cyprienruffino/reNix), which builds it
 from its `package.nix`, add the repo to your configuration's flake inputs:
 
 ```nix
-rescoreable = { url = "git+https://github.com/cyprienruffino/reScoreable?submodules=1"; flake = false; };
+rescore = { url = "git+https://github.com/cyprienruffino/reScore?submodules=1"; flake = false; };
 ```
 
 and in its home-manager configuration:
 
 ```nix
-remarkable.appload.apps.rescoreable.src = inputs.rescoreable;
+remarkable.appload.apps.rescore.src = inputs.rescore;
 ```
 
 It's tested on the Paper Pro Move; on the Paper Pro, its screens were
 checked at that tablet's resolution but not on the device itself. If you
 try it there, please say how it went in an
-[issue](https://github.com/cyprienruffino/reScoreable/issues).
+[issue](https://github.com/cyprienruffino/reScore/issues).
 
 ## Building
 
@@ -130,8 +130,8 @@ shell, `nix develop`: [reNix-devtools](https://github.com/cyprienruffino/reNix-d
 shell, plus Qt SVG.
 
 ```sh
-git clone --recursive https://github.com/cyprienruffino/reScoreable
-cd reScoreable
+git clone --recursive https://github.com/cyprienruffino/reScore
+cd reScore
 nix develop
 ```
 
@@ -139,8 +139,8 @@ On a PC, with the tests:
 
 ```sh
 cmake -B build-pc -G Ninja && cmake --build build-pc && ctest --test-dir build-pc
-cmake --install build-pc --prefix dist-pc/rescoreable
-QML_XHR_ALLOW_FILE_READ=1 appload-run dist-pc/rescoreable
+cmake --install build-pc --prefix dist-pc/rescore
+QML_XHR_ALLOW_FILE_READ=1 appload-run dist-pc/rescore
 ```
 
 For the tablet, as in the releases: the backend runs on the Qt that
@@ -151,8 +151,8 @@ brings its own Qt instead.)
 ```sh
 cmake -B build-rm/app -G Ninja -DCMAKE_TOOLCHAIN_FILE=$RM_TOOLCHAIN_FILE -DRM_TABLET=ON
 cmake --build build-rm/app
-cmake --install build-rm/app --prefix dist/rescoreable
-rm-deploy dist/rescoreable
+cmake --install build-rm/app --prefix dist/rescore
+rm-deploy dist/rescore
 ```
 
 ## Handwriting

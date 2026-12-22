@@ -1,5 +1,5 @@
 {
-  description = "reScoreable: a music score editor for the reMarkable Paper Pro Move";
+  description = "reScore: a music score editor for the reMarkable Paper Pro Move";
 
   inputs.remarkable-sdk.url = "github:cyprienruffino/reNix-devtools";
 
@@ -15,7 +15,7 @@
           # The tablet build links against nixpkgs' aarch64 Qt (6.10, like the
           # tablet's, from the binary cache) and runs on the tablet's own.
           tabletQt = nixpkgs.legacyPackages.aarch64-linux.qt6;
-          tabletQtLibs = pkgs.runCommand "rescoreable-tablet-qt" { } ''
+          tabletQtLibs = pkgs.runCommand "rescore-tablet-qt" { } ''
             mkdir $out
             ln -s ${tabletQt.qtbase}/lib/libQt6{Core,Gui,Network}.so.6 ${tabletQt.qtsvg}/lib/libQt6Svg.so.6 $out/
           '';

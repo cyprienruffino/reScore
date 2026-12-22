@@ -15,6 +15,6 @@ jobs:
     uses: cyprienruffino/reNix/.github/workflows/package.yml@master
     with:
       kind: appload
-      name: "rescoreable"
-      url: "git+https://github.com/cyprienruffino/reScoreable?submodules=1"
+      name: "rescore"
+      url: "git+https://github.com/cyprienruffino/reScore?submodules=1"
     secrets: inherit

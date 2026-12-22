@@ -1255,7 +1255,7 @@ private:
         m_fetchThread = std::thread([this, url] {
             QNetworkAccessManager network;
             QNetworkRequest request { QUrl(url) };
-            request.setHeader(QNetworkRequest::UserAgentHeader, QStringLiteral("Mozilla/5.0 (reScoreable)"));
+            request.setHeader(QNetworkRequest::UserAgentHeader, QStringLiteral("Mozilla/5.0 (reScore)"));
             request.setAttribute(QNetworkRequest::RedirectPolicyAttribute, QNetworkRequest::NoLessSafeRedirectPolicy);
             request.setTransferTimeout(60000);
             QNetworkReply *reply = network.get(request);

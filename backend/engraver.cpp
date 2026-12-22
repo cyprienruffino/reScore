@@ -537,7 +537,7 @@ bool Engraver::exportPdf(const QString &path, const PdfOverlay &overlay)
     writer.setPageSize(QPageSize(QPageSize::A4));
     writer.setPageMargins(QMarginsF(0, 0, 0, 0));
     writer.setResolution(300);
-    writer.setTitle(QStringLiteral("reScoreable"));
+    writer.setTitle(QStringLiteral("reScore"));
     QPainter painter;
     bool ok = painter.begin(&writer);
     if (ok) {

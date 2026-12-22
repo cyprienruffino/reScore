@@ -195,7 +195,7 @@ public:
         if (!m_score.lyricist.empty()) {
             add(identification, "creator", m_score.lyricist).append_attribute("type") = "lyricist";
         }
-        add(add(identification, "encoding"), "software", "reScoreable");
+        add(add(identification, "encoding"), "software", "reScore");
 
         // A part per staff; staff groups as part groups
         pugi::xml_node list = add(root, "part-list");

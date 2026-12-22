@@ -13,7 +13,7 @@ namespace ireal {
 
 struct Chord {
     double beat = 1; // from 1
-    std::string text; // as reScoreable writes it: CΔ7, D-7, Eø7, F°7, C7/G
+    std::string text; // as reScore writes it: CΔ7, D-7, Eø7, F°7, C7/G
 };
 
 struct Measure {
@@ -22,7 +22,7 @@ struct Measure {
     bool repeat = false;     // the measure before again (%)
     std::string left, right; // MEI barlines: "rptstart"; "rptend", "dbl", "end"
     std::string rehearsal;   // a section: "A", "B", "Intro"…
-    std::vector<std::string> marks; // stage directions, as reScoreable names them: "segno", "dsCoda"…
+    std::vector<std::string> marks; // stage directions, as reScore names them: "segno", "dsCoda"…
     std::string text;        // other text, and endings ("1.")
 };
 

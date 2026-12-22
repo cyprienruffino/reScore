@@ -62,7 +62,7 @@ const std::map<std::string, int> &minorKeys()
     return keys;
 }
 
-// iReal Pro's chord qualities to reScoreable's: ^ is Δ, h is ø, o is °
+// iReal Pro's chord qualities to reScore's: ^ is Δ, h is ø, o is °
 std::string chordFromIreal(const std::string &chord)
 {
     std::string text;
@@ -106,7 +106,7 @@ std::string chordToIreal(std::string chord)
     if (!quality.empty() && quality[0] == 'm') {
         quality[0] = '-';
     }
-    // A bare triangle or ø, as reScoreable shows them, is iReal Pro's ^7 or h7
+    // A bare triangle or ø, as reScore shows them, is iReal Pro's ^7 or h7
     for (const char sign : { '^', 'h' }) {
         const size_t at = quality.find(sign);
         if (at != std::string::npos && (at + 1 >= quality.size() || !std::isdigit((unsigned char)quality[at + 1]))) {
@@ -569,7 +569,7 @@ std::string meiOf(const Song &song)
             dir.append_attribute("place") = "above";
             dir.text().set(m.text.c_str());
         }
-        // Stage directions, as reScoreable writes them
+        // Stage directions, as reScore writes them
         static const std::map<std::string, const char *> funcs = { { "segno", "segno" }, { "coda", "coda" }, { "toCoda", "coda" },
             { "fine", "fine" }, { "dc", "daCapo" }, { "dcFine", "daCapoAlFine" }, { "dcCoda", "daCapo" }, { "ds", "dalSegno" },
             { "dsFine", "dalSegno" }, { "dsCoda", "dalSegno" } };
@@ -738,7 +738,7 @@ std::string linkOf(const std::vector<Song> &songs, const std::string &playlist)
             + scramble(musicOf(song)) + "==" + std::to_string(song.tempo) + "=0";
     }
     if (songs.size() > 1) {
-        data += "===" + (playlist.empty() ? std::string("reScoreable") : playlist);
+        data += "===" + (playlist.empty() ? std::string("reScore") : playlist);
     }
     return "irealb://" + percentEncoded(data);
 }
@@ -755,7 +755,7 @@ std::string htmlOf(const std::vector<Song> &songs, const std::string &playlist)
     const std::string name = songs.size() == 1 ? songs[0].title : playlist;
     return "<!DOCTYPE html>\n<html><head><meta charset=\"utf-8\"><title>" + escape(name) + "</title></head><body>\n"
         + "<h1><a href=\"" + linkOf(songs, playlist) + "\">" + escape(name) + "</a></h1>\n"
-        + "<p>Made with reScoreable. Open this page on a device with iReal Pro, and tap the title to import it.</p>\n"
+        + "<p>Made with reScore. Open this page on a device with iReal Pro, and tap the title to import it.</p>\n"
         + "</body></html>\n";
 }
 

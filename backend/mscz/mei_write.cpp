@@ -75,7 +75,7 @@ struct Writer {
         n.append_attribute("n") = sd.n;
         n.append_attribute("lines") = sd.lines;
         if (sd.tabOf) {
-            // Filled from its staff when read (reScoreable makes it)
+            // Filled from its staff when read (reScore makes it)
             n.append_attribute("type") = ("tab-of-" + std::to_string(sd.tabOf)).c_str();
             n.append_attribute("notationtype") = "tab.guitar";
             n.append_attribute("clef.shape") = "TAB";
