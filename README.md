@@ -1,221 +1,83 @@
 # reScore
 
 A music score reader and editor for the reMarkable Paper Pro and Paper Pro
-Move, as an [AppLoad](https://github.com/asivery/rm-appload) app: write
-notes with the pen, edit chord charts, read and turn pages hands-free.
-Reads and writes MuseScore (`.mscz`), MusicXML, MEI and iReal Pro charts;
-exports PDF and MIDI. Engraving by [Verovio](https://www.verovio.org).
+Move: write notes with the pen, edit chord charts, and turn pages
+hands-free. Opens and saves MuseScore, MusicXML, MEI and iReal Pro charts;
+exports PDF and MIDI.
 
 ![Ode to Joy, on the tablet](docs/tablet.png)
 
 ## Features
 
-### Writing and editing
+- **Write with the pen**: pick a duration, touch the staff where the note
+  goes. The eraser turns notes back into rests.
+- **Edit**: accidentals, ties, chords, two voices, articulations, slurs,
+  triplets, chord symbols, lyrics, dynamics, repeats and codas, clefs, keys,
+  transposing. Unlimited undo.
+- **Any clef**, transposing instruments (B♭, E♭, F, A), and tablature for
+  bass and guitar.
+- **Chord grid**: write chords in the boxes with the pen, export the grid as
+  a PDF or an iReal Pro chart.
+- **Read**: full-screen pages, turned with a tap; parts for one player;
+  multi-measure rests; setlists played one score after the other.
+- **Files**: open MuseScore (`.mscz`, `.mscx`), MusicXML, MEI and iReal Pro
+  charts, and whole iReal Pro playlists as a searchable library. Export
+  PDF, MIDI, MuseScore, MusicXML or MEI.
+- **Share over Wi-Fi**: a page at `http://<tablet's address>:8080` to
+  download scores and add files from a browser.
 
-- **Write with the pen**: pick a duration in the palette, touch the staff
-  where the note goes; the eraser end turns notes back into rests. Measures
-  stay full: a note takes the time it needs from what follows, or leaves
-  rests behind, aligned to the beats. The key signature applies by itself;
-  eighths and shorter are beamed by beat.
-- **Select** with a finger, or with the pen after turning on the pointer
-  (the first palette button). Palette buttons act on the selection:
-  duration, dot, rest, accidentals, tie, chord (**+♪**: then each pen tap
-  adds a pitch to the selected note), voice 1 or 2, step up or down.
-- **⋯** has the rest: staccato, accent, tenuto, marcato, fermata, slurs,
-  triplets, chord symbols (root, quality and bass), lyrics, tempo, section
-  marks, text, dynamics; inserting, deleting, copying and pasting measures;
-  segno, coda, To Coda, Fine, D.C., D.S. and their al Fine and al Coda;
-  slashes (a beat each, for chord charts); measure repeats (%); repeat,
-  double and final barlines; the clef, the key, and transposing the whole
-  score.
-- Unlimited undo and redo. Tap the title to change it and the composer.
+Tested on the Paper Pro Move. On the Paper Pro, the screens were checked at
+its resolution but not on the device: if you try it there, please say how
+it went in an [issue](https://github.com/cyprienruffino/reScore/issues).
 
-### Notation
+## Install
 
-- **Any clef**: treble, bass, piano (grand staff), treble 8vb, bass 8vb,
-  alto, tenor.
-- **Transposing instruments**: a staff can be written for B♭, E♭, F or A
-  instruments (⋯ → Written for), with its key and chord symbols. The score
-  stays at concert pitch; what's written on that staff is read as written
-  for the instrument.
-- **Tablature** for 4-string bass and 6-string guitar, under a staff (**Bass
-  + tab** or **Guitar + tab** for a new score, or ⋯ → Tablature): the
-  staff's notes on strings and frets. Touch a string with the pen to set its
-  fret, by tapping for the fret pad or writing the number on the string.
-  Exported to MuseScore and MusicXML.
+You need a tablet in developer mode, with
+[xovi](https://github.com/asivery/xovi) and
+[AppLoad](https://github.com/asivery/rm-appload). The easiest way to get
+them is [Vellum](https://github.com/vellum-dev/vellum-cli):
+`vellum add appload`.
 
-### Chord grid
-
-**Grid**, at the top, shows the score's chord symbols four, six or eight
-measures a row, with repeats and rehearsal marks. **Write chords in the
-boxes** with the pen: `C|G` for two in a measure, `C/G` (or C over a line
-over G) for a bass, or a diagonal across the box with a chord in each half;
-Δ, ø and ° are read too. The eraser empties a box, a tap opens it in the
-chord panel, a tap just above it sets its section mark. View sets the
-measures a row and the size; the PDF export follows both.
-
-### Reading
-
-- **Pages**: swipe, or tap the page's edges. **Read** shows the page on the
-  whole screen; tap its right or left part to turn pages.
-- **Parts**: show only some staves, with or without the chord symbols, to
-  read or export one player's part. **Rests joined** shows measures of rest
-  in a row as one multi-measure rest.
-- **Setlists**: scores in the order of a gig. **Play** reads them one after
-  the other, turning from a score's last page to the next score.
-- **Folders** in the score list.
-
-### Files and sharing
-
-- Scores are [MEI](https://music-encoding.org) files, saved after every edit
-  in `~/.local/share/score/scores`.
-- **Open…** imports MEI, MusicXML and MuseScore files (`.mscz`, `.mscx`,
-  MuseScore 1 to 4) from the tablet, and iReal Pro charts: slashes under
-  the chords, with sections, repeats, endings and directions. A playlist of
-  many charts, like Jazz 1460, becomes a searchable **library** in the score
-  list.
-- **iReal Pro…** downloads charts over Wi-Fi: iReal Pro's main playlists in
-  a tap, or the links on any web page.
-- **Export** writes a PDF into My files (the staves shown, or the chord
-  grid), a MuseScore, MusicXML, MEI or MIDI file into a folder of the
-  tablet, or the chord grid as an iReal Pro chart.
-- **Share over Wi-Fi** serves a page on the local network, at
-  `http://<the tablet's address>:8080`, to download scores in any of those
-  formats and to add files.
-
-Verovio's SVG is drawn with the tablet's own Qt. The MuseScore converter is
-`backend/mscz` (its README says what it keeps). An edit takes about 0.15 s,
-even on long scores.
-
-## Installing
-
-The tablet needs [xovi](https://github.com/asivery/xovi) and
-[AppLoad](https://github.com/asivery/rm-appload).
-
-To install the latest release from a PC, with the tablet in developer mode
-and connected over USB (or replace `10.11.99.1` with its address on Wi-Fi):
+Then, from a PC, with the tablet connected over USB (or use its Wi-Fi
+address instead of `10.11.99.1`):
 
 ```sh
 curl -L https://github.com/cyprienruffino/reScore/releases/latest/download/rescore-aarch64.tar.gz | ssh root@10.11.99.1 'tar -xzf - -C /home/root/xovi/exthome/appload/'
 ```
 
-then tap **Reload** in AppLoad's menu, then **reScore**. To update, run
-it again with reScore closed: your scores stay as they are. SSH asks for
-the tablet's password, shown in its settings on the *Copyrights and
-licenses* page.
+and tap **Reload** in AppLoad's menu. SSH asks for the tablet's password,
+shown in Settings, on the *Copyrights and licenses* page.
 
-Or, with [reNix](https://github.com/cyprienruffino/reNix), which builds it
-from its `package.nix`, add the repo to your configuration's flake inputs:
+- **Update**: run the same command, with reScore closed.
+- **Uninstall**: `ssh root@10.11.99.1 rm -r /home/root/xovi/exthome/appload/rescore`.
+
+### With reNix
+
+If you use [reNix](https://github.com/cyprienruffino/reNix), add the repo
+to your configuration's flake inputs:
 
 ```nix
 rescore = { url = "git+https://github.com/cyprienruffino/reScore?submodules=1"; flake = false; };
 ```
 
-and in its home-manager configuration:
+and the app to its home-manager configuration:
 
 ```nix
 remarkable.appload.apps.rescore.src = inputs.rescore;
 ```
 
-It's tested on the Paper Pro Move; on the Paper Pro, its screens were
-checked at that tablet's resolution but not on the device itself. If you
-try it there, please say how it went in an
-[issue](https://github.com/cyprienruffino/reScore/issues).
+## Your scores
+
+Scores are saved after every edit in `~/.local/share/score/scores` on the
+tablet. Updating or uninstalling the app leaves them there.
 
 ## Building
 
-The backend is C++ (Verovio, the score model, the converter); the frontend
-is QML, run by AppLoad inside xochitl. Everything needed is in the dev
-shell, `nix develop`: [reNix-devtools](https://github.com/cyprienruffino/reNix-devtools)'
-shell, plus Qt SVG.
-
-```sh
-git clone --recursive https://github.com/cyprienruffino/reScore
-cd reScore
-nix develop
-```
-
-On a PC, with the tests:
-
-```sh
-cmake -B build-pc -G Ninja && cmake --build build-pc && ctest --test-dir build-pc
-cmake --install build-pc --prefix dist-pc/rescore
-QML_XHR_ALLOW_FILE_READ=1 appload-run dist-pc/rescore
-```
-
-For the tablet, as in the releases: the backend runs on the Qt that
-xochitl uses. It's compiled and linked against Qt 6.10 for aarch64 from
-nixpkgs, like the tablet's, which the dev shell gives. (The reNix package
-brings its own Qt instead.)
-
-```sh
-cmake -B build-rm/app -G Ninja -DCMAKE_TOOLCHAIN_FILE=$RM_TOOLCHAIN_FILE -DRM_TABLET=ON
-cmake --build build-rm/app
-cmake --install build-rm/app --prefix dist/rescore
-rm-deploy dist/rescore
-```
-
-## Handwriting
-
-`backend/handwriting/` reads the chords written in the grid: strokes are
-split into glyphs, each glyph is classified by a small network, and the chord
-read is the valid chord spelling that best matches the glyphs, so a misread
-glyph is set right by the spelling. The network, `data/glyphs.dat`, is trained
-on [EMNIST](https://www.nist.gov/itl/products-and-services/emnist-dataset)'s
-handwritten letters and digits, and on generated ♯ + / – Δ ø glyphs. To
-retrain it (PyTorch, a few minutes a pass), gunzip EMNIST's four
-`emnist-byclass` files into a directory, then:
-
-```sh
-build-pc/prepare_glyphs <emnist directory> /tmp/glyphs
-tools/train_glyphs.py /tmp/glyphs data/glyphs.dat
-```
-
-Tablature frets are read by another network of the same kind, on EMNIST's
-digits only, `data/digits.dat`:
-
-```sh
-build-pc/prepare_glyphs --digits <emnist directory> /tmp/digits
-GLYPHS=digits tools/train_glyphs.py /tmp/digits data/digits.dat
-```
-
-`build-pc/read_chords data/glyphs.dat <width> <height> < strokes` reads
-strokes from a file, a stroke per line (`x,y x,y …`).
-
-## How it works
-
-- `backend/engraver.cpp`: Verovio lays the score out in pages of the
-  screen's size and renders them as SVG, which Qt's SVG renderer draws into
-  page images and into PDFs. Qt's renderer only handles SVG Tiny, so the SVG
-  is adapted first (nested `<svg>` and `<tspan>`s). After an edit, only the
-  page being edited is engraved, with the layout's line breaks, while the
-  whole score is laid out again on another core.
-- `backend/main.cpp`: the AppLoad backend. Pages and the positions of their
-  notes are written to `/tmp/score`.
-- `ui/main.qml`: the frontend.
-- `backend/score.cpp`: the score model: editing commands on the MEI, undo.
-- `backend/share.cpp`: the Wi-Fi page.
-- `backend/mscz/`: MEI ↔ MuseScore conversion.
-- Tests: `ctest` in `build-pc` (the score model, page layouts, the MuseScore
-  converter); `build-pc/render` renders an MEI file like the app does.
-
-### Pitfalls
-
-- The backend's main loop is `poll()`, not Qt's: anything asynchronous from
-  Qt (`QNetworkAccessManager`) runs on a thread with its own `QEventLoop`.
-- An edit command that returns no selection is taken as "nothing changed":
-  no save, no redraw. Edits that select nothing return the current
-  selection.
-- Qt sets the C locale: SVG numbers aren't written with `std::to_string` or
-  read with `sscanf`.
-- Verovio: a `pgHead` needs `func="first"` or `"all"`; an excerpt can't hide
-  a meter (it's stripped); excerpts after the first system need `labelAbbr`.
-- Chord spellings shown differently from how they're written (Δ, ø and °
-  without the 7) are in `Score::shownChord`: the grid's JSON has both
-  `text`, as shown, and `symbol`, as written.
+See [docs/development.md](docs/development.md).
 
 ## License
 
-GPL-3.0 (see `LICENSE`). Verovio, in `third_party/verovio`, is LGPL-3.0.
-Some converter tests use files from [MuseScore](https://github.com/musescore/MuseScore)'s
-own tests (GPL-3.0); `tests/mscz/musescore/files.txt` lists them.
+GPL-3.0 (see `LICENSE`). Engraving by [Verovio](https://www.verovio.org),
+in `third_party/verovio`, LGPL-3.0. Some converter tests use files from
+[MuseScore](https://github.com/musescore/MuseScore)'s own tests (GPL-3.0);
+`tests/mscz/musescore/files.txt` lists them.
