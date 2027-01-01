@@ -23,8 +23,8 @@ exports PDF and MIDI.
 - **Files**: open MuseScore (`.mscz`, `.mscx`), MusicXML, MEI and iReal Pro
   charts, and whole iReal Pro playlists as a searchable library. Export
   PDF, MIDI, MuseScore, MusicXML or MEI.
-- **Share over Wi-Fi**: a page at `http://<tablet's address>:8080` to
-  download scores and add files from a browser.
+- **Share over Wi-Fi**: a page to download scores and add files from a
+  browser, at the address the app shows (it carries a key, new each time).
 
 Tested on the Paper Pro Move. On the Paper Pro, the screens were checked at
 its resolution but not on the device: if you try it there, please say how

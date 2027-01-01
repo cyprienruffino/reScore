@@ -10,6 +10,7 @@
 #include <QFile>
 #include <QFileInfo>
 #include <QHostAddress>
+#include <QRandomGenerator>
 #include <QNetworkInterface>
 #include <QRegularExpression>
 #include <QTcpServer>
@@ -243,7 +244,7 @@ struct ShareServer::State {
         const QByteArray &extraHeaders = {})
     {
         socket->write("HTTP/1.1 " + status + "\r\nContent-Type: " + type + "\r\nContent-Length: "
-            + QByteArray::number(body.size()) + "\r\nConnection: close\r\n" + extraHeaders + "\r\n");
+            + QByteArray::number(body.size()) + "\r\nConnection: close\r\nCache-Control: no-store\r\n" + extraHeaders + "\r\n");
         socket->write(body);
         socket->disconnectFromHost();
     }
@@ -373,6 +374,15 @@ QString ShareServer::start(quint16 port)
     m_thread = new QThread;
     m_thread->start();
     std::shared_ptr<State> state = m_state;
+    // Only the people given the address get in: it carries a key, new at
+    // each start, which the first visit trades for a cookie (so the page's
+    // links and forms need nothing). Without either, 403.
+    static const char alphabet[] = "abcdefghijkmnpqrstuvwxyz23456789";
+    QByteArray key;
+    for (int i = 0; i < 8; i++) {
+        key += alphabet[QRandomGenerator::system()->bounded(32)];
+    }
+    const QByteArray cookieName = "share" + QByteArray::number(port);
     bool listening = false;
     QTcpServer *server = nullptr;
     // The server lives in the thread, so its sockets are handled there
@@ -381,11 +391,11 @@ QString ShareServer::start(quint16 port)
     QMetaObject::invokeMethod(context, [&] {
         server = new QTcpServer;
         listening = server->listen(QHostAddress::AnyIPv4, port);
-        QObject::connect(server, &QTcpServer::newConnection, server, [server, state] {
+        QObject::connect(server, &QTcpServer::newConnection, server, [server, state, key, cookieName] {
             while (QTcpSocket *socket = server->nextPendingConnection()) {
                 auto buffer = std::make_shared<QByteArray>();
                 QObject::connect(socket, &QTcpSocket::disconnected, socket, &QObject::deleteLater);
-                QObject::connect(socket, &QTcpSocket::readyRead, socket, [socket, buffer, state] {
+                QObject::connect(socket, &QTcpSocket::readyRead, socket, [socket, buffer, state, key, cookieName] {
                     *buffer += socket->readAll();
                     const qsizetype headersEnd = buffer->indexOf("\r\n\r\n");
                     if (headersEnd < 0) {
@@ -398,6 +408,7 @@ QString ShareServer::start(quint16 port)
                     const QList<QByteArray> request = lines.value(0).trimmed().split(' ');
                     qint64 length = 0;
                     QByteArray contentType;
+                    bool allowed = false;
                     for (const QByteArray &line : lines.mid(1)) {
                         const qsizetype colon = line.indexOf(':');
                         const QByteArray name = line.left(colon).trimmed().toLower();
@@ -405,7 +416,45 @@ QString ShareServer::start(quint16 port)
                             length = line.mid(colon + 1).trimmed().toLongLong();
                         } else if (name == "content-type") {
                             contentType = line.mid(colon + 1).trimmed();
+                        } else if (name == "cookie") {
+                            for (const QByteArray &pair : line.mid(colon + 1).split(';')) {
+                                if (pair.trimmed() == cookieName + "=" + key) {
+                                    allowed = true;
+                                }
+                            }
                         }
+                    }
+                    if (!allowed) {
+                        // The key, traded for a cookie and out of the address bar
+                        const QByteArray target = request.value(1);
+                        const qsizetype question = target.indexOf('?');
+                        QByteArray path = question < 0 ? target : target.left(question);
+                        QList<QByteArray> rest;
+                        bool keyGiven = false;
+                        if (question >= 0) {
+                            for (const QByteArray &part : target.mid(question + 1).split('&')) {
+                                if (part == "key=" + key) {
+                                    keyGiven = true;
+                                } else if (!part.isEmpty()) {
+                                    rest << part;
+                                }
+                            }
+                        }
+                        if (keyGiven && request.value(0) == "GET") {
+                            if (!path.startsWith('/') || path.startsWith("//")) {
+                                path = "/";
+                            }
+                            state->respond(socket, "303 See Other", "text/plain", {},
+                                "Location: " + path + (rest.isEmpty() ? QByteArray() : "?" + rest.join('&'))
+                                    + "\r\nSet-Cookie: " + cookieName + "=" + key
+                                    + "; Path=/; HttpOnly; SameSite=Strict\r\n");
+                        } else {
+                            state->respond(socket, "403 Forbidden", "text/html; charset=utf-8",
+                                "<!DOCTYPE html><meta name=viewport content=\"width=device-width\">"
+                                "<p>Open the address shown on the tablet, with its key.</p>");
+                        }
+                        buffer->clear();
+                        return;
                     }
                     if (length > MAX_UPLOAD) {
                         state->respond(socket, "413 Payload Too Large", "text/plain", "Too large");
@@ -438,7 +487,7 @@ QString ShareServer::start(quint16 port)
             if (entry.ip().protocol() != QAbstractSocket::IPv4Protocol) {
                 continue;
             }
-            const QString url = QStringLiteral("http://%1:%2").arg(entry.ip().toString()).arg(port);
+            const QString url = QStringLiteral("http://%1:%2/?key=%3").arg(entry.ip().toString()).arg(port).arg(QString::fromLatin1(key));
             if (interface.name().startsWith(QStringLiteral("wlan")) || interface.type() == QNetworkInterface::Wifi) {
                 return url;
             }
@@ -447,7 +496,7 @@ QString ShareServer::start(quint16 port)
             }
         }
     }
-    return fallback.isEmpty() ? QStringLiteral("http://localhost:%1").arg(port) : fallback;
+    return fallback.isEmpty() ? QStringLiteral("http://localhost:%1/?key=%2").arg(port).arg(QString::fromLatin1(key)) : fallback;
 }
 
 void ShareServer::stop()
