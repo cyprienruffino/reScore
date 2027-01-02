@@ -398,7 +398,7 @@ public:
             if (command.value("on").toBool()) {
                 url = m_share.start();
                 if (url.isEmpty()) {
-                    sendError(QStringLiteral("Couldn't share over Wi-Fi: port 8080 is in use"));
+                    sendError(QStringLiteral("Couldn't share over Wi-Fi: ports 8080 to 8082 are in use"));
                 }
             } else {
                 m_share.stop();

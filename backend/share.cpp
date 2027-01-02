@@ -9,13 +9,7 @@
 #include <QDirIterator>
 #include <QFile>
 #include <QFileInfo>
-#include <QHostAddress>
-#include <QRandomGenerator>
-#include <QNetworkInterface>
 #include <QRegularExpression>
-#include <QTcpServer>
-#include <QTcpSocket>
-#include <QThread>
 #include <QUrl>
 
 #include <algorithm>
@@ -24,7 +18,7 @@
 
 namespace {
 
-constexpr qint64 MAX_UPLOAD = 32 * 1024 * 1024;
+constexpr size_t MAX_UPLOAD = 32 * 1024 * 1024;
 
 QString htmlEscape(const QString &text)
 {
@@ -240,21 +234,17 @@ struct ShareServer::State {
         return filename + ": added as " + QFileInfo(file.fileName()).completeBaseName();
     }
 
-    void respond(QTcpSocket *socket, const QByteArray &status, const QByteArray &type, const QByteArray &body,
-        const QByteArray &extraHeaders = {})
+    static share::Server::Response html(const QByteArray &page)
     {
-        socket->write("HTTP/1.1 " + status + "\r\nContent-Type: " + type + "\r\nContent-Length: "
-            + QByteArray::number(body.size()) + "\r\nConnection: close\r\nCache-Control: no-store\r\n" + extraHeaders + "\r\n");
-        socket->write(body);
-        socket->disconnectFromHost();
+        return { "200 OK", "text/html; charset=utf-8", page.toStdString(), "" };
     }
 
-    void handle(QTcpSocket *socket, const QByteArray &method, const QString &path, const QByteArray &contentType,
-        const QByteArray &body)
+    share::Server::Response answer(const share::Request &request)
     {
+        const std::string &method = request.method;
+        const QString path = QString::fromStdString(request.path);
         if (method == "GET" && (path == "/" || path.isEmpty())) {
-            respond(socket, "200 OK", "text/html; charset=utf-8", page({}));
-            return;
+            return html(page({}));
         }
         if (method == "GET" && path.startsWith("/download/")) {
             // By its path in the scores' folder, never out of it
@@ -264,12 +254,11 @@ struct ShareServer::State {
             const QString scorePath = QDir::cleanPath(scoresDir + "/" + base + ".mei");
             QFile file(scorePath.startsWith(scoresDir + "/") ? scorePath : QString());
             if (!file.open(QIODevice::ReadOnly)) {
-                respond(socket, "404 Not Found", "text/plain", "No such score");
-                return;
+                return { "404 Not Found", "text/plain", "No such score", "" };
             }
             const QByteArray mei = file.readAll();
             QByteArray data;
-            QByteArray type = "application/octet-stream";
+            std::string type = "application/octet-stream";
             QString error;
             if (extension == "mei") {
                 data = mei;
@@ -282,21 +271,17 @@ struct ShareServer::State {
                 }
             }
             if (data.isEmpty()) {
-                respond(socket, "500 Internal Server Error", "text/plain; charset=utf-8",
-                    ("Couldn't convert " + name + ": " + error).toUtf8());
-                return;
+                return { "500 Internal Server Error", "text/plain; charset=utf-8",
+                    ("Couldn't convert " + name + ": " + error).toStdString(), "" };
             }
-            const QByteArray disposition = "Content-Disposition: attachment; filename*=UTF-8''"
-                + QUrl::toPercentEncoding(QFileInfo(base).fileName() + "." + extension) + "\r\n";
-            respond(socket, "200 OK", type, data, disposition);
-            return;
+            return { "200 OK", type, data.toStdString(), (QFileInfo(base).fileName() + "." + extension).toStdString() };
         }
         if (method == "POST" && path == "/ireal") {
             // A pasted link: the body is "link=" and the text as typed
-            respond(socket, "200 OK", "text/html; charset=utf-8", page(save(QStringLiteral("iReal Pro.txt"), body)));
-            return;
+            return html(page(save(QStringLiteral("iReal Pro.txt"), QByteArray::fromStdString(request.body))));
         }
         if (method == "POST" && path == "/upload") {
+            const QByteArray contentType = QByteArray::fromStdString(request.contentType);
             const qsizetype at = contentType.indexOf("boundary=");
             QStringList results;
             if (at >= 0) {
@@ -304,15 +289,13 @@ struct ShareServer::State {
                 if (boundary.startsWith('"')) {
                     boundary = boundary.mid(1, boundary.size() - 2);
                 }
-                for (const auto &[filename, contents] : parseMultipart(body, boundary)) {
+                for (const auto &[filename, contents] : parseMultipart(QByteArray::fromStdString(request.body), boundary)) {
                     results << save(filename, contents);
                 }
             }
-            respond(socket, "200 OK", "text/html; charset=utf-8",
-                page(results.isEmpty() ? QStringLiteral("No file received") : results.join(QStringLiteral(" · "))));
-            return;
+            return html(page(results.isEmpty() ? QStringLiteral("No file received") : results.join(QStringLiteral(" · "))));
         }
-        respond(socket, "404 Not Found", "text/plain", "Not found");
+        return { "404 Not Found", "text/plain", "Not found", "" };
     }
 };
 
@@ -321,11 +304,6 @@ ShareServer::ShareServer(const QString &scoresDir, const std::string &verovioRes
 {
     m_state->scoresDir = scoresDir;
     m_state->resources = verovioResources;
-}
-
-ShareServer::~ShareServer()
-{
-    stop();
 }
 
 void ShareServer::addConverter(const Converter &converter)
@@ -363,160 +341,16 @@ QStringList ShareServer::importableExtensions() const
 
 bool ShareServer::running() const
 {
-    return m_thread != nullptr;
+    return m_server.running();
 }
 
-QString ShareServer::start(quint16 port)
+QString ShareServer::start()
 {
-    if (m_thread) {
-        stop();
-    }
-    m_thread = new QThread;
-    m_thread->start();
-    std::shared_ptr<State> state = m_state;
-    // Only the people given the address get in: it carries a key, new at
-    // each start, which the first visit trades for a cookie (so the page's
-    // links and forms need nothing). Without either, 403.
-    static const char alphabet[] = "abcdefghijkmnpqrstuvwxyz23456789";
-    QByteArray key;
-    for (int i = 0; i < 8; i++) {
-        key += alphabet[QRandomGenerator::system()->bounded(32)];
-    }
-    const QByteArray cookieName = "share" + QByteArray::number(port);
-    bool listening = false;
-    QTcpServer *server = nullptr;
-    // The server lives in the thread, so its sockets are handled there
-    QObject *context = new QObject;
-    context->moveToThread(m_thread);
-    QMetaObject::invokeMethod(context, [&] {
-        server = new QTcpServer;
-        listening = server->listen(QHostAddress::AnyIPv4, port);
-        QObject::connect(server, &QTcpServer::newConnection, server, [server, state, key, cookieName] {
-            while (QTcpSocket *socket = server->nextPendingConnection()) {
-                auto buffer = std::make_shared<QByteArray>();
-                QObject::connect(socket, &QTcpSocket::disconnected, socket, &QObject::deleteLater);
-                QObject::connect(socket, &QTcpSocket::readyRead, socket, [socket, buffer, state, key, cookieName] {
-                    *buffer += socket->readAll();
-                    const qsizetype headersEnd = buffer->indexOf("\r\n\r\n");
-                    if (headersEnd < 0) {
-                        if (buffer->size() > 64 * 1024) {
-                            socket->abort();
-                        }
-                        return;
-                    }
-                    const QList<QByteArray> lines = buffer->left(headersEnd).split('\n');
-                    const QList<QByteArray> request = lines.value(0).trimmed().split(' ');
-                    qint64 length = 0;
-                    QByteArray contentType;
-                    bool allowed = false;
-                    for (const QByteArray &line : lines.mid(1)) {
-                        const qsizetype colon = line.indexOf(':');
-                        const QByteArray name = line.left(colon).trimmed().toLower();
-                        if (name == "content-length") {
-                            length = line.mid(colon + 1).trimmed().toLongLong();
-                        } else if (name == "content-type") {
-                            contentType = line.mid(colon + 1).trimmed();
-                        } else if (name == "cookie") {
-                            for (const QByteArray &pair : line.mid(colon + 1).split(';')) {
-                                if (pair.trimmed() == cookieName + "=" + key) {
-                                    allowed = true;
-                                }
-                            }
-                        }
-                    }
-                    if (!allowed) {
-                        // The key, traded for a cookie and out of the address bar
-                        const QByteArray target = request.value(1);
-                        const qsizetype question = target.indexOf('?');
-                        QByteArray path = question < 0 ? target : target.left(question);
-                        QList<QByteArray> rest;
-                        bool keyGiven = false;
-                        if (question >= 0) {
-                            for (const QByteArray &part : target.mid(question + 1).split('&')) {
-                                if (part == "key=" + key) {
-                                    keyGiven = true;
-                                } else if (!part.isEmpty()) {
-                                    rest << part;
-                                }
-                            }
-                        }
-                        if (keyGiven && request.value(0) == "GET") {
-                            if (!path.startsWith('/') || path.startsWith("//")) {
-                                path = "/";
-                            }
-                            state->respond(socket, "303 See Other", "text/plain", {},
-                                "Location: " + path + (rest.isEmpty() ? QByteArray() : "?" + rest.join('&'))
-                                    + "\r\nSet-Cookie: " + cookieName + "=" + key
-                                    + "; Path=/; HttpOnly; SameSite=Strict\r\n");
-                        } else {
-                            state->respond(socket, "403 Forbidden", "text/html; charset=utf-8",
-                                "<!DOCTYPE html><meta name=viewport content=\"width=device-width\">"
-                                "<p>Open the address shown on the tablet, with its key.</p>");
-                        }
-                        buffer->clear();
-                        return;
-                    }
-                    if (length > MAX_UPLOAD) {
-                        state->respond(socket, "413 Payload Too Large", "text/plain", "Too large");
-                        return;
-                    }
-                    if (buffer->size() - headersEnd - 4 < length) {
-                        return; // the rest of the body is coming
-                    }
-                    const QString path = QUrl::fromPercentEncoding(request.value(1).split('?').value(0));
-                    state->handle(socket, request.value(0), path, contentType, buffer->mid(headersEnd + 4, length));
-                    buffer->clear();
-                });
-            }
-        });
-    }, Qt::BlockingQueuedConnection);
-    context->deleteLater();
-    m_server = server;
-    if (!listening) {
-        stop();
-        return {};
-    }
-    // The tablet's address on Wi-Fi, or else on another network (USB is
-    // 10.11.99.1)
-    QString fallback;
-    for (const QNetworkInterface &interface : QNetworkInterface::allInterfaces()) {
-        if (!(interface.flags() & QNetworkInterface::IsUp) || (interface.flags() & QNetworkInterface::IsLoopBack)) {
-            continue;
-        }
-        for (const QNetworkAddressEntry &entry : interface.addressEntries()) {
-            if (entry.ip().protocol() != QAbstractSocket::IPv4Protocol) {
-                continue;
-            }
-            const QString url = QStringLiteral("http://%1:%2/?key=%3").arg(entry.ip().toString()).arg(port).arg(QString::fromLatin1(key));
-            if (interface.name().startsWith(QStringLiteral("wlan")) || interface.type() == QNetworkInterface::Wifi) {
-                return url;
-            }
-            if (fallback.isEmpty()) {
-                fallback = url;
-            }
-        }
-    }
-    return fallback.isEmpty() ? QStringLiteral("http://localhost:%1/?key=%2").arg(port).arg(QString::fromLatin1(key)) : fallback;
+    return QString::fromStdString(m_server.startInBackground(
+        [state = m_state](const share::Request &request) { return state->answer(request); }, MAX_UPLOAD));
 }
 
 void ShareServer::stop()
 {
-    if (!m_thread) {
-        return;
-    }
-    if (m_server) {
-        QTcpServer *server = m_server;
-        QObject *context = new QObject;
-        context->moveToThread(m_thread);
-        QMetaObject::invokeMethod(context, [server, context] {
-            server->close();
-            delete server;
-            delete context;
-        }, Qt::BlockingQueuedConnection);
-        m_server = nullptr;
-    }
-    m_thread->quit();
-    m_thread->wait();
-    delete m_thread;
-    m_thread = nullptr;
+    m_server.stop();
 }
